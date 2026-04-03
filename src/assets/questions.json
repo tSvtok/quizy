@@ -1,0 +1,109 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "What is Vue.js?",
+      "choices": ["Framework", "Library", "Language", "Database"],
+      "correct_answer": "Framework",
+      "level": 1
+    },
+    {
+      "id": 2,
+      "question": "Which company created Vue.js?",
+      "choices": ["Google", "Facebook", "Evan You", "Microsoft"],
+      "correct_answer": "Evan You",
+      "level": 1
+    },
+    {
+      "id": 3,
+      "question": "Vue.js uses which type of syntax by default?",
+      "choices": ["JavaScript", "TypeScript", "Template", "JSX"],
+      "correct_answer": "Template",
+      "level": 1
+    },
+    {
+      "id": 4,
+      "question": "What directive is used for two-way binding in Vue?",
+      "choices": ["v-bind", "v-model", "v-on", "v-show"],
+      "correct_answer": "v-model",
+      "level": 1
+    },
+    {
+      "id": 5,
+      "question": "Which lifecycle hook is called after the component is mounted?",
+      "choices": ["created", "mounted", "updated", "beforeMount"],
+      "correct_answer": "mounted",
+      "level": 1
+    },
+    {
+      "id": 6,
+      "question": "What is Pinia in Vue ecosystem?",
+      "choices": ["Router", "State Management", "CSS Framework", "Build Tool"],
+      "correct_answer": "State Management",
+      "level": 2
+    },
+    {
+      "id": 7,
+      "question": "Which composable is used for reactive state in Vue 3?",
+      "choices": ["useState", "ref", "reactive", "computed"],
+      "correct_answer": "ref",
+      "level": 2
+    },
+    {
+      "id": 8,
+      "question": "What does the Composition API provide in Vue 3?",
+      "choices": ["Better styling", "Logic reuse with composables", "Faster rendering", "Type safety only"],
+      "correct_answer": "Logic reuse with composables",
+      "level": 2
+    },
+    {
+      "id": 9,
+      "question": "Which symbol is used to access reactive ref value?",
+      "choices": [".value", "#value", "$value", "%value"],
+      "correct_answer": ".value",
+      "level": 2
+    },
+    {
+      "id": 10,
+      "question": "What is the purpose of watchEffect in Vue 3?",
+      "choices": ["Watch DOM", "Auto-track dependencies", "Stop tracking", "Create effects"],
+      "correct_answer": "Auto-track dependencies",
+      "level": 2
+    },
+    {
+      "id": 11,
+      "question": "What is Teleport in Vue 3?",
+      "choices": ["Animation", "Component to render outside DOM hierarchy", "State transfer", "Error boundary"],
+      "correct_answer": "Component to render outside DOM hierarchy",
+      "level": 3
+    },
+    {
+      "id": 12,
+      "question": "Which feature allows Suspense for async components?",
+      "choices": ["v-if", "Suspense component", "Async portal", "Wait component"],
+      "correct_answer": "Suspense component",
+      "level": 3
+    },
+    {
+      "id": 13,
+      "question": "What is the purpose of provide/inject in Vue?",
+      "choices": ["HTTP requests", "Prop drilling replacement", "Routing", "Animation"],
+      "correct_answer": "Prop drilling replacement",
+      "level": 3
+    },
+    {
+      "id": 14,
+      "question": "Which is NOT a new feature in Vue 3?",
+      "choices": ["Composition API", "Teleport", "Filters", "Fragments"],
+      "correct_answer": "Filters",
+      "level": 3
+    },
+    {
+      "id": 15,
+      "question": "What does defineProps return in <script setup>?",
+      "choices": ["Nothing, types used directly", "Reactive props object", "Array of props", "Component instance"],
+      "correct_answer": "Nothing, types used directly",
+      "level": 3
+    }
+  ]
+}
