@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQuizStore } from '@/stores/quizStore';
 import { useTimer } from '@/composables/useTimer';
@@ -46,9 +46,27 @@ function handleAnswerSelect(choice: string): void {
   showNextButton.value = true;
 }
 
+// Keys 1-4 or A-D answer, Enter moves on
+function handleKey(e: KeyboardEvent): void {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (e.key === 'Enter' && showNextButton.value) {
+    e.preventDefault();
+    handleNextQuestion();
+    return;
+  }
+  const i = '1234'.indexOf(e.key) >= 0 ? '1234'.indexOf(e.key) : ['a', 'b', 'c', 'd'].indexOf(e.key.toLowerCase());
+  const choice = currentQuestion.value?.choices[i];
+  if (choice && !store.answerSubmitted && !store.hidden.includes(choice)) handleAnswerSelect(choice);
+}
+
+onMounted(() => window.addEventListener('keydown', handleKey));
+onUnmounted(() => window.removeEventListener('keydown', handleKey));
+
 function handleNextQuestion(): void {
+  if (isTransitioning.value) return;
   if (store.isLastQuestion) {
     isTransitioning.value = true;
+    store.stopTimer(); // clock can't run out mid-finish
     setTimeout(() => {
       store.completeLevel();
     }, 300);
@@ -88,6 +106,12 @@ onMounted(() => {
         </div>
       </header>
 
+      <div class="power-row">
+        <span class="combo" :class="{ hot: store.streak > 1 }">Combo x{{ store.streak }} (+{{ store.bonus }} bonus)</span>
+        <button type="button" :disabled="store.fiftyUsed || store.answerSubmitted" @click="store.useFifty()">50:50</button>
+        <button type="button" :disabled="store.timeUsed || store.answerSubmitted" @click="store.addTime()">+30 sec</button>
+      </div>
+
       <main class="quiz-main">
         <Transition 
           mode="out-in"
@@ -114,74 +138,10 @@ onMounted(() => {
             @click="handleNextQuestion"
           >
             {{ store.isLastQuestion ? 'Finish Level' : 'Next Question' }}
-            <span class="button-arrow">→</span>
+
           </button>
         </Transition>
       </main>
     </div>
   </div>
 </template>
-
-<style scoped>
-.quiz-view {
-  @apply min-h-screen py-4 sm:py-8 px-4;
-  @apply bg-gradient-to-b from-gray-50 to-gray-100;
-  @apply dark:from-gray-900 dark:to-gray-800;
-}
-
-.quiz-container {
-  @apply w-full max-w-3xl mx-auto space-y-6;
-}
-
-.quiz-header {
-  @apply space-y-4;
-}
-
-.header-row {
-  @apply flex flex-col sm:flex-row items-stretch sm:items-center gap-4;
-}
-
-.quiz-main {
-  @apply flex flex-col items-center;
-}
-
-.question-wrapper {
-  @apply w-full;
-}
-
-.next-button {
-  @apply mt-8 px-8 py-4 rounded-xl font-bold text-lg;
-  @apply bg-gradient-to-r from-green-500 to-emerald-600 text-white;
-  @apply shadow-lg shadow-green-500/30;
-  @apply hover:shadow-xl hover:shadow-green-500/40 hover:scale-105;
-  @apply active:scale-95;
-  @apply transition-all duration-200;
-  @apply focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2;
-}
-
-.button-arrow {
-  @apply ml-2;
-}
-
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-  transform: translateY(10px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .next-button {
-    transition: none;
-  }
-  
-  .fade-enter-active,
-  .fade-leave-active {
-    transition: none;
-  }
-}
-</style>

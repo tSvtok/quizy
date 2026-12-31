@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { useQuizStore } from '@/stores/quizStore';
 import HomeView from '@/views/HomeView.vue';
 
 const router = createRouter({
@@ -35,6 +36,11 @@ const router = createRouter({
       meta: { transition: 'fade' }
     }
   ]
+});
+
+// No game running? Send the player home
+router.beforeEach((to) => {
+  if (to.name !== 'home' && useQuizStore().gameStatus === 'idle') return { name: 'home' };
 });
 
 export default router;

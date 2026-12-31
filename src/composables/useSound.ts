@@ -2,9 +2,11 @@ import { ref } from 'vue';
 
 type SoundType = 'correct' | 'wrong' | 'levelComplete' | 'gameOver' | 'tick';
 
+// Shared by every screen, so muting once mutes the whole game
+const audioContext = ref<AudioContext | null>(null);
+const soundEnabled = ref(localStorage.getItem('quiz_sound') !== 'off');
+
 export function useSound() {
-  const audioContext = ref<AudioContext | null>(null);
-  const soundEnabled = ref<boolean>(true);
 
   function getContext(): AudioContext {
     if (!audioContext.value) {
@@ -109,6 +111,7 @@ export function useSound() {
 
   function setEnabled(enabled: boolean): void {
     soundEnabled.value = enabled;
+    localStorage.setItem('quiz_sound', enabled ? 'on' : 'off');
   }
 
   return {

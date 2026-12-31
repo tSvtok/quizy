@@ -21,6 +21,15 @@ export const useQuizStore = defineStore('quiz', () => {
   const selectedAnswer = ref<string | null>(null);
   const answerSubmitted = ref<boolean>(false);
 
+  // Combo and lifeline state for one run
+  const bonus = ref(0);
+  const levelStartBonus = ref(0);
+  const streak = ref(0);
+  const bestStreak = ref(0);
+  const hidden = ref<string[]>([]);
+  const fiftyUsed = ref(false);
+  const timeUsed = ref(false);
+
   const currentQuestion = computed<Question | null>(() => {
     const levelQuestions = getLevelQuestions.value;
     if (levelQuestions.length === 0) return null;
@@ -45,7 +54,7 @@ export const useQuizStore = defineStore('quiz', () => {
   });
 
   const totalScore = computed<number>(() => {
-    return score.value.level1 + score.value.level2 + score.value.level3;
+    return score.value.level1 + score.value.level2 + score.value.level3 + bonus.value;
   });
 
   const hasPassed = computed<boolean>(() => {
@@ -64,7 +73,15 @@ export const useQuizStore = defineStore('quiz', () => {
   });
 
   function setQuestions(fetchedQuestions: Question[]): void {
-    questions.value = fetchedQuestions;
+    // Shuffle answers so players can't memorise positions
+    questions.value = fetchedQuestions.map(q => {
+      const c = [...q.choices];
+      for (let i = c.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [c[i], c[j]] = [c[j], c[i]];
+      }
+      return { ...q, choices: c as Question['choices'] };
+    });
   }
 
   function startGame(): void {
@@ -73,6 +90,9 @@ export const useQuizStore = defineStore('quiz', () => {
     score.value = { level1: 0, level2: 0, level3: 0 };
     timeRemaining.value = MAX_TIME_SECONDS;
     gameStatus.value = 'playing';
+    bonus.value = levelStartBonus.value = streak.value = bestStreak.value = 0;
+    hidden.value = [];
+    fiftyUsed.value = timeUsed.value = false;
     selectedAnswer.value = null;
     answerSubmitted.value = false;
     timerActive.value = true;
@@ -88,6 +108,12 @@ export const useQuizStore = defineStore('quiz', () => {
     if (isCorrect) {
       const currentKey = `level${currentLevel.value}` as keyof Score;
       score.value[currentKey] += POINTS_PER_CORRECT;
+      // Each extra hit in a row is worth +5, up to +20
+      bonus.value += Math.min(streak.value, 4) * 5;
+      streak.value++;
+      bestStreak.value = Math.max(bestStreak.value, streak.value);
+    } else {
+      streak.value = 0;
     }
 
     return isCorrect;
@@ -98,6 +124,7 @@ export const useQuizStore = defineStore('quiz', () => {
       completeLevel();
     } else {
       currentQuestionIndex.value++;
+      hidden.value = [];
       selectedAnswer.value = null;
       answerSubmitted.value = false;
     }
@@ -106,7 +133,7 @@ export const useQuizStore = defineStore('quiz', () => {
   function completeLevel(): void {
     timerActive.value = false;
     gameStatus.value = 'level_complete';
-    saveScoreToStorage();
+    hidden.value = [];
   }
 
   function nextLevel(): void {
@@ -120,6 +147,7 @@ export const useQuizStore = defineStore('quiz', () => {
 
     currentLevel.value = (currentLevel.value + 1) as 1 | 2 | 3;
     currentQuestionIndex.value = 0;
+    levelStartBonus.value = bonus.value;
     selectedAnswer.value = null;
     answerSubmitted.value = false;
     timerActive.value = true;
@@ -129,7 +157,11 @@ export const useQuizStore = defineStore('quiz', () => {
   function retryLevel(): void {
     const levelKey = `level${currentLevel.value}` as keyof Score;
     score.value[levelKey] = 0;
+    // Drop combo points earned in the failed attempt
+    bonus.value = levelStartBonus.value;
+    streak.value = 0;
     currentQuestionIndex.value = 0;
+    hidden.value = [];
     selectedAnswer.value = null;
     answerSubmitted.value = false;
     timerActive.value = true;
@@ -152,6 +184,26 @@ export const useQuizStore = defineStore('quiz', () => {
     selectedAnswer.value = null;
     answerSubmitted.value = false;
     questions.value = [];
+    bonus.value = 0;
+    levelStartBonus.value = 0;
+    streak.value = 0;
+    bestStreak.value = 0;
+    hidden.value = [];
+    fiftyUsed.value = false;
+    timeUsed.value = false;
+  }
+
+  function useFifty(): void {
+    const q = currentQuestion.value;
+    if (!q || fiftyUsed.value || answerSubmitted.value) return;
+    fiftyUsed.value = true;
+    hidden.value = q.choices.filter(c => c !== q.correct_answer).sort(() => Math.random() - 0.5).slice(0, 2);
+  }
+
+  function addTime(): void {
+    if (timeUsed.value || answerSubmitted.value) return;
+    timeUsed.value = true;
+    timeRemaining.value = Math.min(timeRemaining.value + 30, MAX_TIME_SECONDS);
   }
 
   function startTimer(): void {
@@ -226,6 +278,15 @@ export const useQuizStore = defineStore('quiz', () => {
     startTimer,
     stopTimer,
     decrementTime,
-    getStoredScores
+    getStoredScores,
+    saveScoreToStorage,
+    bonus,
+    streak,
+    bestStreak,
+    hidden,
+    fiftyUsed,
+    timeUsed,
+    useFifty,
+    addTime
   };
 });
